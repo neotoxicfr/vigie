@@ -2,7 +2,7 @@ name: Fusion automatique
 
 # PR de Dependabot vers dev : fusion dès que les contrôles obligatoires sont verts (la CI suffit).
 # Ses mises à jour de sécurité, qui visent toujours main, sont ramenées sur dev d'abord.
-# PR du propriétaire : armée seulement par une vraie revue CodeRabbit (revue.yml) ; un nouveau commit la désarme.
+# PR du propriétaire vers dev : même règle, la CI suffit (main ou sync/* : commit de fusion, pour que dev contienne main).
 # Jamais de fusion automatique sur main. Aucun code de la PR n'est extrait ni exécuté ici.
 on:
   pull_request:
@@ -28,15 +28,21 @@ jobs:
         run: gh pr edit "$PR" --base dev
       - run: gh pr merge "$PR" --auto --squash
 
-  desarmer:
-    # Le nouveau commit n'est pas encore relu : la fusion attendra la prochaine revue.
-    if: github.event.action == 'synchronize' && github.event.pull_request.user.login == github.repository_owner && github.event.pull_request.auto_merge != null
+  proprietaire:
+    if: >-
+      !github.event.pull_request.draft && github.event.pull_request.user.login == github.repository_owner &&
+      github.event.pull_request.base.ref == 'dev' && github.event.action != 'synchronize'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.html_url }}
+      HEAD: ${{ github.event.pull_request.head.ref }}
     steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.html_url }}
-        run: gh pr merge "$PR" --disable-auto
+      - run: |
+          case "$HEAD" in
+            main|sync/*) gh pr merge "$PR" --auto --merge ;;
+            *) gh pr merge "$PR" --auto --squash ;;
+          esac
