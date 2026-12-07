@@ -5,15 +5,15 @@ go 1.27.4
 require (
 	github.com/anthropics/anthropic-sdk-go v1.84.0
 	github.com/miekg/dns v1.1.74
-	github.com/modelcontextprotocol/go-sdk v1.9.0
-	github.com/projectdiscovery/wappalyzergo v0.3.12
+	github.com/modelcontextprotocol/go-sdk v1.9.1
+	github.com/projectdiscovery/wappalyzergo v0.3.13
 	github.com/quic-go/quic-go v0.66.0
 	github.com/tufanbarisyildirim/gonginx v0.0.0-20260220081509-8e17ce617db3
 	github.com/yuin/goldmark v1.8.7
 	github.com/zmap/zcrypto v0.0.0-20261025225231-4cf7949d2321
 	github.com/zmap/zlint/v3 v3.7.3
 	go.yaml.in/yaml/v3 v3.0.6
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/net v0.63.0
 	modernc.org/sqlite v1.64.0
 )
